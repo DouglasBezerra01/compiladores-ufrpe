@@ -35,8 +35,8 @@
    especially those whose name start with YY_ or yy_.  They are
    private implementation details that can be changed or removed.  */
 
-#ifndef YY_YY_CALC_TAB_H_INCLUDED
-# define YY_YY_CALC_TAB_H_INCLUDED
+#ifndef YY_YY_DECL_TAB_H_INCLUDED
+# define YY_YY_DECL_TAB_H_INCLUDED
 /* Debug traces.  */
 #ifndef YYDEBUG
 # define YYDEBUG 0
@@ -54,13 +54,8 @@ extern int yydebug;
     YYEOF = 0,                     /* "end of file"  */
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
-    NUM = 258,                     /* NUM  */
-    ID = 259,                      /* ID  */
-    PRINT_VAR = 260,               /* PRINT_VAR  */
-    ATRIB = 261,                   /* ATRIB  */
-    POTENCIA = 262,                /* POTENCIA  */
-    EOL = 263,                     /* EOL  */
-    UMINUS = 264                   /* UMINUS  */
+    TIPO = 258,                    /* TIPO  */
+    ID = 259                       /* ID  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -69,12 +64,11 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 49 "calc.y"
+#line 31 "decl.y"
 
-    double val;
     char *str;
 
-#line 78 "calc.tab.h"
+#line 72 "decl.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -89,4 +83,4 @@ extern YYSTYPE yylval;
 int yyparse (void);
 
 
-#endif /* !YY_YY_CALC_TAB_H_INCLUDED  */
+#endif /* !YY_YY_DECL_TAB_H_INCLUDED  */

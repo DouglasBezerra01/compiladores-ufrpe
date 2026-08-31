@@ -67,54 +67,37 @@
 
 
 /* First part of user prologue.  */
-#line 1 "calc.y"
+#line 1 "decl.y"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
 
-void yyerror(const char *s);
 int yylex(void);
+void yyerror(const char *s);
 
-/* Estrutura para armazenar as variáveis */
-struct Var {
-    char *nome;
-    double valor;
-};
+/* Tabela simples para armazenar as variáveis já declaradas */
+char *tabela[1000];
+int total_vars = 0;
+char tipo_atual[50]; /* Guarda o tipo base da linha (ex: int, double) */
 
-struct Var vars[100];
-int var_count = 0;
-
-/* Funções para buscar e salvar variáveis */
-void set_var(char *nome, double valor) {
-    for (int i = 0; i < var_count; i++) {
-        if (strcmp(vars[i].nome, nome) == 0) {
-            vars[i].valor = valor; /* Sobrescreve o valor se já existir */
+/* Função para verificar e adicionar variáveis */
+void add_var(char *nome) {
+    /* Verifica se já foi declarada */
+    for (int i = 0; i < total_vars; i++) {
+        if (strcmp(tabela[i], nome) == 0) {
+            printf("erro: %s já foi declarada\n", nome);
             return;
         }
     }
-    vars[var_count].nome = strdup(nome);
-    vars[var_count].valor = valor;
-    var_count++;
+    
+    /* Se for nova, salva e imprime */
+    tabela[total_vars] = strdup(nome);
+    total_vars++;
+    printf("%s %s\n", tipo_atual, nome);
 }
 
-double get_var(char *nome) {
-    for (int i = 0; i < var_count; i++) {
-        if (strcmp(vars[i].nome, nome) == 0) {
-            return vars[i].valor;
-        }
-    }
-    return 0.0;
-}
-
-void print_vars() {
-    for (int i = 0; i < var_count; i++) {
-        printf("%s >>> %g\n", vars[i].nome, vars[i].valor);
-    }
-}
-
-#line 118 "calc.tab.c"
+#line 101 "decl.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -137,7 +120,7 @@ void print_vars() {
 #  endif
 # endif
 
-#include "calc.tab.h"
+#include "decl.tab.h"
 /* Symbol kind.  */
 enum yysymbol_kind_t
 {
@@ -145,23 +128,15 @@ enum yysymbol_kind_t
   YYSYMBOL_YYEOF = 0,                      /* "end of file"  */
   YYSYMBOL_YYerror = 1,                    /* error  */
   YYSYMBOL_YYUNDEF = 2,                    /* "invalid token"  */
-  YYSYMBOL_NUM = 3,                        /* NUM  */
+  YYSYMBOL_TIPO = 3,                       /* TIPO  */
   YYSYMBOL_ID = 4,                         /* ID  */
-  YYSYMBOL_PRINT_VAR = 5,                  /* PRINT_VAR  */
-  YYSYMBOL_ATRIB = 6,                      /* ATRIB  */
-  YYSYMBOL_POTENCIA = 7,                   /* POTENCIA  */
-  YYSYMBOL_EOL = 8,                        /* EOL  */
-  YYSYMBOL_9_ = 9,                         /* '+'  */
-  YYSYMBOL_10_ = 10,                       /* '-'  */
-  YYSYMBOL_11_ = 11,                       /* '*'  */
-  YYSYMBOL_12_ = 12,                       /* '/'  */
-  YYSYMBOL_UMINUS = 13,                    /* UMINUS  */
-  YYSYMBOL_14_ = 14,                       /* '('  */
-  YYSYMBOL_15_ = 15,                       /* ')'  */
-  YYSYMBOL_YYACCEPT = 16,                  /* $accept  */
-  YYSYMBOL_input = 17,                     /* input  */
-  YYSYMBOL_line = 18,                      /* line  */
-  YYSYMBOL_exp = 19                        /* exp  */
+  YYSYMBOL_5_ = 5,                         /* ';'  */
+  YYSYMBOL_6_ = 6,                         /* ','  */
+  YYSYMBOL_YYACCEPT = 7,                   /* $accept  */
+  YYSYMBOL_programa = 8,                   /* programa  */
+  YYSYMBOL_linha = 9,                      /* linha  */
+  YYSYMBOL_10_1 = 10,                      /* $@1  */
+  YYSYMBOL_dec_list = 11                   /* dec_list  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -489,19 +464,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  2
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   51
+#define YYLAST   6
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  16
+#define YYNTOKENS  7
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  4
+#define YYNNTS  5
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  16
+#define YYNRULES  7
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  30
+#define YYNSTATES  11
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   264
+#define YYMAXUTOK   259
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -519,7 +494,8 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      14,    15,    11,     9,     2,    10,     2,    12,     2,     2,
+       2,     2,     2,     2,     6,     2,     2,     2,     2,     2,
+       2,     2,     2,     2,     2,     2,     2,     2,     2,     5,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -539,17 +515,14 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
-       5,     6,     7,     8,    13
+       2,     2,     2,     2,     2,     2,     1,     2,     3,     4
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int8 yyrline[] =
 {
-       0,    68,    68,    70,    74,    75,    76,    77,    81,    82,
-      83,    84,    85,    86,    87,    88,    89
+       0,    40,    40,    42,    46,    46,    50,    51
 };
 #endif
 
@@ -565,9 +538,8 @@ static const char *yysymbol_name (yysymbol_kind_t yysymbol) YY_ATTRIBUTE_UNUSED;
    First, the terminals, then, starting at YYNTOKENS, nonterminals.  */
 static const char *const yytname[] =
 {
-  "\"end of file\"", "error", "\"invalid token\"", "NUM", "ID",
-  "PRINT_VAR", "ATRIB", "POTENCIA", "EOL", "'+'", "'-'", "'*'", "'/'",
-  "UMINUS", "'('", "')'", "$accept", "input", "line", "exp", YY_NULLPTR
+  "\"end of file\"", "error", "\"invalid token\"", "TIPO", "ID", "';'",
+  "','", "$accept", "programa", "linha", "$@1", "dec_list", YY_NULLPTR
 };
 
 static const char *
@@ -577,7 +549,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-8)
+#define YYPACT_NINF (-5)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -591,9 +563,8 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-      -8,    15,    -8,    -8,    -3,     0,    -8,    18,    18,    -8,
-      33,    18,    -8,    -8,    -8,    24,    18,    -8,    18,    18,
-      18,    18,    39,    -8,    -2,    -5,    -5,    -2,    -2,    -8
+      -5,     0,    -5,    -5,    -5,     1,    -5,    -4,    -5,     2,
+      -5
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -601,21 +572,20 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       2,     0,     1,     8,     9,     0,     4,     0,     0,     3,
-       0,     0,     7,     9,    15,     0,     0,     5,     0,     0,
-       0,     0,     0,    16,    14,    10,    11,    12,    13,     6
+       2,     0,     1,     4,     3,     0,     6,     0,     5,     0,
+       7
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-      -8,    -8,    -8,    -7
+      -5,    -5,    -5,    -5,    -5
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     1,     9,    10
+       0,     1,     4,     5,     7
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -623,45 +593,32 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      14,    15,    16,    11,    22,    16,    20,    21,    12,    24,
-       0,    25,    26,    27,    28,     2,     0,     0,     3,     4,
-       5,     3,    13,     6,     0,     7,     0,     0,     7,     8,
-       0,    16,     8,    18,    19,    20,    21,     0,     0,    23,
-      16,    17,    18,    19,    20,    21,    16,    29,    18,    19,
-      20,    21
+       2,     8,     9,     3,     0,     6,    10
 };
 
 static const yytype_int8 yycheck[] =
 {
-       7,     8,     7,     6,    11,     7,    11,    12,     8,    16,
-      -1,    18,    19,    20,    21,     0,    -1,    -1,     3,     4,
-       5,     3,     4,     8,    -1,    10,    -1,    -1,    10,    14,
-      -1,     7,    14,     9,    10,    11,    12,    -1,    -1,    15,
-       7,     8,     9,    10,    11,    12,     7,     8,     9,    10,
-      11,    12
+       0,     5,     6,     3,    -1,     4,     4
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    17,     0,     3,     4,     5,     8,    10,    14,    18,
-      19,     6,     8,     4,    19,    19,     7,     8,     9,    10,
-      11,    12,    19,    15,    19,    19,    19,    19,    19,     8
+       0,     8,     0,     3,     9,    10,     4,    11,     5,     6,
+       4
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    16,    17,    17,    18,    18,    18,    18,    19,    19,
-      19,    19,    19,    19,    19,    19,    19
+       0,     7,     8,     8,    10,     9,    11,    11
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     0,     2,     1,     2,     4,     2,     1,     1,
-       3,     3,     3,     3,     3,     2,     3
+       0,     2,     0,     2,     0,     4,     1,     3
 };
 
 
@@ -1124,80 +1081,26 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 5: /* line: exp EOL  */
-#line 75 "calc.y"
-              { printf("=%g\n", (yyvsp[-1].val)); }
-#line 1131 "calc.tab.c"
+  case 4: /* $@1: %empty  */
+#line 46 "decl.y"
+         { strcpy(tipo_atual, (yyvsp[0].str)); free((yyvsp[0].str)); }
+#line 1088 "decl.tab.c"
     break;
 
-  case 6: /* line: ID ATRIB exp EOL  */
-#line 76 "calc.y"
-                       { set_var((yyvsp[-3].str), (yyvsp[-1].val)); free((yyvsp[-3].str)); }
-#line 1137 "calc.tab.c"
+  case 6: /* dec_list: ID  */
+#line 50 "decl.y"
+       { add_var((yyvsp[0].str)); free((yyvsp[0].str)); }
+#line 1094 "decl.tab.c"
     break;
 
-  case 7: /* line: PRINT_VAR EOL  */
-#line 77 "calc.y"
-                    { print_vars(); }
-#line 1143 "calc.tab.c"
-    break;
-
-  case 8: /* exp: NUM  */
-#line 81 "calc.y"
-        { (yyval.val) = (yyvsp[0].val); }
-#line 1149 "calc.tab.c"
-    break;
-
-  case 9: /* exp: ID  */
-#line 82 "calc.y"
-         { (yyval.val) = get_var((yyvsp[0].str)); free((yyvsp[0].str)); }
-#line 1155 "calc.tab.c"
-    break;
-
-  case 10: /* exp: exp '+' exp  */
-#line 83 "calc.y"
-                  { (yyval.val) = (yyvsp[-2].val) + (yyvsp[0].val); }
-#line 1161 "calc.tab.c"
-    break;
-
-  case 11: /* exp: exp '-' exp  */
-#line 84 "calc.y"
-                  { (yyval.val) = (yyvsp[-2].val) - (yyvsp[0].val); }
-#line 1167 "calc.tab.c"
-    break;
-
-  case 12: /* exp: exp '*' exp  */
-#line 85 "calc.y"
-                  { (yyval.val) = (yyvsp[-2].val) * (yyvsp[0].val); }
-#line 1173 "calc.tab.c"
-    break;
-
-  case 13: /* exp: exp '/' exp  */
-#line 86 "calc.y"
-                  { (yyval.val) = (yyvsp[-2].val) / (yyvsp[0].val); }
-#line 1179 "calc.tab.c"
-    break;
-
-  case 14: /* exp: exp POTENCIA exp  */
-#line 87 "calc.y"
-                       { (yyval.val) = pow((yyvsp[-2].val), (yyvsp[0].val)); }
-#line 1185 "calc.tab.c"
-    break;
-
-  case 15: /* exp: '-' exp  */
-#line 88 "calc.y"
-                           { (yyval.val) = -(yyvsp[0].val); }
-#line 1191 "calc.tab.c"
-    break;
-
-  case 16: /* exp: '(' exp ')'  */
-#line 89 "calc.y"
-                  { (yyval.val) = (yyvsp[-1].val); }
-#line 1197 "calc.tab.c"
+  case 7: /* dec_list: dec_list ',' ID  */
+#line 51 "decl.y"
+                      { add_var((yyvsp[0].str)); free((yyvsp[0].str)); }
+#line 1100 "decl.tab.c"
     break;
 
 
-#line 1201 "calc.tab.c"
+#line 1104 "decl.tab.c"
 
       default: break;
     }
@@ -1390,11 +1293,11 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 92 "calc.y"
+#line 54 "decl.y"
 
 
 void yyerror(const char *s) {
-    fprintf(stderr, "Erro: %s\n", s);
+    fprintf(stderr, "Erro de sintaxe\n");
 }
 
 int main(int argc, char **argv) {
@@ -1406,6 +1309,11 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
+    
     yyparse();
+    
+    /* Imprime o total acumulado ao final, conforme regra do documento */
+    printf("+++++ %d variáveis declaradas\n", total_vars);
+    
     return 0;
 }
